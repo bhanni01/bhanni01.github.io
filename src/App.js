@@ -30,7 +30,6 @@ const projectGroups = [
   },
   {
     label: 'you can use these',
-    tone: 'green',
     items: [
       {
         name: 'boston area bestie',
@@ -66,7 +65,6 @@ const projectGroups = [
   },
   {
     label: 'you can read the code',
-    tone: 'blue',
     items: [
       {
         name: 'search',
@@ -112,7 +110,6 @@ const projectGroups = [
   },
   {
     label: 'no public link',
-    tone: 'neutral',
     items: [
       {
         name: 'mayo medical imaging portal',
@@ -424,7 +421,7 @@ function App() {
                   <div className="project-group" key={group.items[0].name}>
                     {group.label && (
                       <div className="group-head" data-reveal>
-                        <h3 className={`tag tag-${group.tone}`}>
+                        <h3 className="tag">
                           {group.label}
                         </h3>
                         <span className="group-count" aria-hidden="true">

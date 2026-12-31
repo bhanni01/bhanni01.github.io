@@ -10,12 +10,8 @@
   --hover: #f7f6f3;
   --mark: #fbf3db;
 
-  --green-bg: #edf3ec;
-  --green: #346538;
-  --blue-bg: #e1f3fe;
-  --blue: #1f6c9f;
-  --neutral-bg: #f1f1ef;
-  --neutral: #5f5e5a;
+  --tag-bg: #f1f1ef;
+  --tag: #5f5e5a;
 
   --sans: 'Geist', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   --serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
@@ -381,26 +377,13 @@ a:hover {
   margin: 0;
   padding: 0.2rem 0.65rem;
   border-radius: 9999px;
+  background: var(--tag-bg);
+  color: var(--tag);
   font-family: var(--mono);
   font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.5;
-}
-
-.tag-green {
-  background: var(--green-bg);
-  color: var(--green);
-}
-
-.tag-blue {
-  background: var(--blue-bg);
-  color: var(--blue);
-}
-
-.tag-neutral {
-  background: var(--neutral-bg);
-  color: var(--neutral);
 }
 
 .group-count {
