@@ -100,12 +100,10 @@ const projectGroups = [
       },
       {
         name: 'swiftshift',
-        url: 'https://github.com/bhanni01/swiftshift',
         note: 'product exploration: moves old websites to next.js without losing their seo signals.',
       },
       {
         name: 'ai engineering fundamentals',
-        url: 'https://github.com/bhanni01/ai-engineering-fundamentals',
         note: 'an 8-hour hands-on curriculum i built on prompts, embeddings, rag, and agents.',
       },
     ],
