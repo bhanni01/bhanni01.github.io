@@ -21,6 +21,16 @@ const FRAME_MS = 70; // about 14 flicker frames a second
 const FLIP_SHARE = 0.05; // share of digits that flip each frame
 const DIM_SHARE = 0.012; // share that blink off for a moment each frame
 
+// the digits move out of the pointer's way and spring back. distances are in
+// units of the font size, so the feel is the same at any size.
+const PUSH_RADIUS = 1.1; // how far from the pointer digits feel it
+const PUSH = 0.03; // how hard they're pushed at the pointer itself
+const RIPPLE_RADIUS = 2.6; // a tap's reach
+const RIPPLE = 0.22; // a tap's kick
+const MAX_PUSH = 0.3; // the farthest a digit can be moved
+const SPRING = 0.14; // pull back toward its place, per frame
+const DAMPING = 0.78; // velocity kept per frame
+
 // stands in for ResizeObserver / IntersectionObserver in old browsers
 class NoopObserver {
   observe() {}
@@ -63,13 +73,17 @@ function BinaryName({
     let start = 0;
     let onScreen = true;
     let alive = true;
+    let size = 0;
+    let pointer = null; // in canvas pixels, while the pointer is over the name
+    let moving = false;
 
     function build() {
       const style = getComputedStyle(el);
-      const size = parseFloat(style.fontSize);
+      size = parseFloat(style.fontSize);
       const spacing = parseFloat(style.letterSpacing) || 0;
       const box = el.getBoundingClientRect();
-      const bleed = Math.round(size * 0.2);
+      // room around the text for strokes, and for digits pushed outward
+      const bleed = Math.round(size * (0.2 + MAX_PUSH));
       width = Math.ceil(box.width) + bleed * 2;
       height = Math.ceil(box.height) + bleed * 2;
       layoutKey = `${Math.round(box.width)}|${Math.round(box.height)}|${size}`;
@@ -164,6 +178,12 @@ function BinaryName({
               // the intro sweeps left to right, a little ragged
               born: (x / width) * 650 + Math.random() * 350,
               dimUntil: 0,
+              // displacement and velocity, for moving out of the pointer's way
+              ox: 0,
+              oy: 0,
+              vx: 0,
+              vy: 0,
+              glow: 0,
             });
           }
         }
@@ -192,29 +212,118 @@ function BinaryName({
           : Math.min(1, Math.max(0, (age - cell.born) / 220));
         if (shown === 0) continue;
         const dim = now < cell.dimUntil ? 0.15 : 1;
-        ctx.globalAlpha = shown * dim * (floor + (1 - floor) * cell.cover);
-        ctx.fillText(cell.bit, cell.x, cell.y);
+        const base = floor + (1 - floor) * cell.cover;
+        // digits near the pointer light up
+        const alpha = base + (1 - base) * cell.glow;
+        ctx.globalAlpha = shown * Math.max(dim, cell.glow) * alpha;
+        ctx.fillText(cell.bit, cell.x + cell.ox, cell.y + cell.oy);
       }
       ctx.globalAlpha = 1;
+    }
+
+    // one physics step: push from the pointer, spring home, damp. returns
+    // whether anything is still moving, so the loop can rest when it isn't.
+    function step() {
+      const reach = size * PUSH_RADIUS;
+      const maxPush = size * MAX_PUSH;
+      let any = false;
+      for (const cell of cells) {
+        let near = 0;
+        if (pointer) {
+          const dx = cell.x + cell.ox - pointer.x;
+          const dy = cell.y + cell.oy - pointer.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < reach) {
+            near = 1 - d / reach;
+            const force = near * near * size * PUSH;
+            cell.vx += (dx / d) * force;
+            cell.vy += (dy / d) * force;
+          }
+        }
+        cell.vx = (cell.vx - cell.ox * SPRING) * DAMPING;
+        cell.vy = (cell.vy - cell.oy * SPRING) * DAMPING;
+        cell.ox = Math.max(-maxPush, Math.min(maxPush, cell.ox + cell.vx));
+        cell.oy = Math.max(-maxPush, Math.min(maxPush, cell.oy + cell.vy));
+        cell.glow = Math.max(near, cell.glow * 0.88);
+        if (
+          Math.abs(cell.vx) > 0.01 ||
+          Math.abs(cell.vy) > 0.01 ||
+          cell.glow > 0.01
+        ) {
+          any = true;
+        } else {
+          cell.glow = 0;
+        }
+      }
+      return any;
+    }
+
+    // a tap sends a ring of digits outward from where it landed
+    function ripple(x, y) {
+      const reach = size * RIPPLE_RADIUS;
+      for (const cell of cells) {
+        const dx = cell.x - x;
+        const dy = cell.y - y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < reach) {
+          const kick = (1 - d / reach) * size * RIPPLE;
+          cell.vx += (dx / d) * kick;
+          cell.vy += (dy / d) * kick;
+          cell.glow = Math.max(cell.glow, 1 - d / reach);
+        }
+      }
     }
 
     function frame(now) {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
-      if (!onScreen || document.hidden || now - last < FRAME_MS) return;
-      last = now;
-      const n = cells.length;
-      if (n === 0) return;
-      for (let k = 0; k < Math.ceil(n * FLIP_SHARE); k += 1) {
-        const cell = cells[(Math.random() * n) | 0];
-        cell.bit = cell.bit === '0' ? '1' : '0';
+      if (!onScreen || document.hidden || cells.length === 0) return;
+      let dirty = false;
+      if (moving) {
+        moving = step();
+        dirty = true;
       }
-      for (let k = 0; k < Math.ceil(n * DIM_SHARE); k += 1) {
-        cells[(Math.random() * n) | 0].dimUntil =
-          now + 120 + Math.random() * 220;
+      if (now - last >= FRAME_MS) {
+        last = now;
+        const n = cells.length;
+        for (let k = 0; k < Math.ceil(n * FLIP_SHARE); k += 1) {
+          const cell = cells[(Math.random() * n) | 0];
+          cell.bit = cell.bit === '0' ? '1' : '0';
+        }
+        for (let k = 0; k < Math.ceil(n * DIM_SHARE); k += 1) {
+          cells[(Math.random() * n) | 0].dimUntil =
+            now + 120 + Math.random() * 220;
+        }
+        dirty = true;
       }
-      draw(now);
+      if (dirty) draw(now);
     }
+
+    const local = (event) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: event.clientX - r.left, y: event.clientY - r.top };
+    };
+    const onMove = (event) => {
+      if (event.pointerType !== 'mouse') return;
+      pointer = local(event);
+      moving = true;
+    };
+    const onLeave = () => {
+      pointer = null;
+      moving = true;
+    };
+    const onDown = (event) => {
+      const at = local(event);
+      ripple(at.x, at.y);
+      moving = true;
+    };
+
+    // follow a switch between light and dark without a reload
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const onScheme = () => {
+      ctx.fillStyle = getComputedStyle(el).color;
+      draw(performance.now());
+    };
 
     const resize = new (window.ResizeObserver || NoopObserver)(() => {
       cancelAnimationFrame(resizeRaf);
@@ -249,7 +358,12 @@ function BinaryName({
         draw(start);
         resize.observe(el);
         visibility.observe(el);
-        if (!still) raf = requestAnimationFrame(frame);
+        scheme.addEventListener?.('change', onScheme);
+        if (still) return;
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerleave', onLeave);
+        el.addEventListener('pointerdown', onDown);
+        raf = requestAnimationFrame(frame);
       });
 
     return () => {
@@ -258,6 +372,10 @@ function BinaryName({
       cancelAnimationFrame(resizeRaf);
       resize.disconnect();
       visibility.disconnect();
+      scheme.removeEventListener?.('change', onScheme);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+      el.removeEventListener('pointerdown', onDown);
       el.classList.remove('is-binary');
     };
   }, [text, density, minDigit]);

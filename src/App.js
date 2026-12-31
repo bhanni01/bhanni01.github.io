@@ -5,6 +5,7 @@ import BinaryName from './BinaryName';
 import MandalaSeal from './MandalaSeal';
 import { installPressFeedback } from './feedback';
 import Shortcuts from './Shortcuts';
+import { consoleNote, CopyEmail, LocalTime } from './Touches';
 
 const EMAIL = 'bhandarinischal2003@gmail.com';
 const NAME = 'nischal bhandari';
@@ -315,6 +316,7 @@ function useReveal() {
 function App() {
   useReveal();
   useEffect(installPressFeedback, []);
+  useEffect(() => consoleNote(EMAIL), []);
   let letter = 0;
 
   return (
@@ -445,7 +447,7 @@ function App() {
             </p>
             <ul className="contact-links" data-reveal>
               <li data-label="email">
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                <CopyEmail email={EMAIL} />
               </li>
               <li data-label="github">
                 <External href="https://github.com/bhanni01">
@@ -464,7 +466,7 @@ function App() {
         <footer className="footer">
           <span>{NAME}</span>
           <MandalaSeal />
-          <span>cambridge, ma</span>
+          <LocalTime />
         </footer>
       </div>
       <Shortcuts sections={sections} projects={projects} />

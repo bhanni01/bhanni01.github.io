@@ -10,7 +10,8 @@
   --hover: #f7f6f3;
   --press: #efeeea;
   --mark: #fbf3db;
-
+  --glow: rgba(251, 243, 219, 0.7);
+  color-scheme: light dark;
 
   --sans: 'Geist', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   --serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
@@ -21,6 +22,28 @@
   --wrap: 68rem;
   --gutter: 2rem;
   --topbar: 4rem;
+}
+
+/* dark, when the system is: warm charcoal, never pure black, same calm */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131312;
+    --surface: #1a1a19;
+    --ink: #f1f0ec;
+    --text: #d5d4cf;
+    --muted: #918f89;
+    --faint: #6d6c67;
+    --line: #2a2a28;
+    --line-strong: #363633;
+    --hover: #1e1e1c;
+    --press: #282826;
+    --mark: #3b3424;
+    --glow: rgba(251, 243, 219, 0.035);
+  }
+
+  .portrait img {
+    filter: saturate(0.8) brightness(0.92);
+  }
 }
 
 *,
@@ -54,18 +77,20 @@ body::before {
   pointer-events: none;
   background: radial-gradient(
     56rem 32rem at 88% -12%,
-    rgba(251, 243, 219, 0.7),
-    rgba(251, 243, 219, 0) 70%
+    var(--glow),
+    transparent 70%
   );
 }
 
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: rgba(17, 17, 17, 0.22);
+  text-decoration-color: color-mix(in srgb, currentColor 22%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
-  transition: text-decoration-color 150ms ease, opacity 250ms ease;
+  transition:
+    text-decoration-color 150ms ease,
+    opacity 250ms ease;
 }
 
 a:hover {
@@ -114,7 +139,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(251, 251, 250, 0.82);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
 }
@@ -164,7 +189,9 @@ button {
   color: var(--muted);
   font-size: 0.875rem;
   text-decoration: none;
-  transition: color 150ms ease, background-color 150ms ease,
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
     opacity 250ms ease;
 }
 
@@ -251,7 +278,9 @@ button {
   height: 2.25rem;
   border-radius: 8px;
   color: var(--muted);
-  transition: background-color 150ms ease, color 150ms ease,
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
     transform 450ms var(--spring);
 }
 
@@ -404,7 +433,9 @@ button {
 
 .arrow {
   flex: none;
-  transition: transform 200ms var(--ease), color 150ms ease;
+  transition:
+    transform 200ms var(--ease),
+    color 150ms ease;
 }
 
 /* one row per project */
@@ -532,7 +563,44 @@ button {
   text-decoration-color: currentColor;
 }
 
+/* a click on the email copies it; this says so for a moment */
+.copy-email {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.copied {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.copied.is-shown {
+  opacity: 1;
+}
+
 /* ---------- footer ---------- */
+
+.local-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.local-time-sep {
+  margin: 0 0.5em;
+}
+
+.local-time-colon {
+  animation: colon 1s steps(1) infinite;
+}
+
+@keyframes colon {
+  50% {
+    opacity: 0.3;
+  }
+}
 
 .seal {
   display: block;
@@ -556,10 +624,14 @@ button {
 .reveal-ready [data-reveal] {
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 600ms var(--ease), transform 600ms var(--ease),
-    background-color 150ms ease, border-color 200ms ease, box-shadow 200ms ease;
-  transition-delay: calc(var(--i, 0) * 55ms), calc(var(--i, 0) * 55ms), 0s, 0s,
-    0s;
+  transition:
+    opacity 600ms var(--ease),
+    transform 600ms var(--ease),
+    background-color 150ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+  transition-delay:
+    calc(var(--i, 0) * 55ms), calc(var(--i, 0) * 55ms), 0s, 0s, 0s;
 }
 
 .reveal-ready [data-reveal].is-visible {
@@ -592,7 +664,7 @@ button {
 }
 
 .shortcuts::backdrop {
-  background: rgba(251, 251, 250, 0.6);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
   backdrop-filter: blur(2px);
 }
 
@@ -775,7 +847,8 @@ kbd {
 
   .hero-text > *,
   .portrait-col,
-  .shortcuts[open] {
+  .shortcuts[open],
+  .local-time-colon {
     animation: none;
   }
 
