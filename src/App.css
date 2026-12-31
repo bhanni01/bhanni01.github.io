@@ -59,6 +59,44 @@ body::before {
   );
 }
 
+/* the turning mandala of 0s and 1s behind everything (BinaryMandala.js).
+   it's centered in the space below the top bar, so the bar never covers it */
+.mandala {
+  position: fixed;
+  inset: var(--topbar) 0 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.mandala.is-ready {
+  opacity: 1;
+}
+
+.mandala canvas {
+  grid-area: 1 / 1;
+}
+
+/* the outer rings turn one way, the palace the other, half as fast */
+.mandala-outer {
+  animation: mandala-turn 300s linear infinite;
+}
+
+.mandala-inner {
+  animation: mandala-turn 600s linear infinite reverse;
+}
+
+@keyframes mandala-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 a {
   color: inherit;
   text-decoration: underline;
@@ -772,7 +810,8 @@ kbd {
 
   .hero-text > *,
   .portrait-col,
-  .shortcuts[open] {
+  .shortcuts[open],
+  .mandala canvas {
     animation: none;
   }
 

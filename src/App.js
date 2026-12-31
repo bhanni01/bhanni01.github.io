@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import './App.css';
 import photo from './assets/profile.jpeg';
+import BinaryMandala from './BinaryMandala';
 import BinaryName from './BinaryName';
 import { installPressFeedback } from './feedback';
 import Shortcuts from './Shortcuts';
@@ -328,6 +329,7 @@ function App() {
 
   return (
     <>
+      <BinaryMandala />
       <div className="page" id="top">
         <header className="topbar">
           <div className="topbar-inner">
