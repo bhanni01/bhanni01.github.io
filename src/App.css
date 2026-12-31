@@ -169,36 +169,8 @@ a:hover {
   padding: 7.5rem 0 6rem;
 }
 
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.7rem 0.25rem 0.6rem;
-  border-radius: 9999px;
-  background: var(--green-bg);
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: breathe 2.8s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  50% {
-    opacity: 0.35;
-  }
-}
-
 .hero h1 {
-  margin: 1.5rem 0;
+  margin: 0 0 1.5rem;
   color: var(--ink);
   font-family: var(--serif);
   font-size: clamp(3.5rem, 11vw, 8.25rem);
@@ -245,9 +217,6 @@ a:hover {
 }
 .hero-text > :nth-child(3) {
   animation-delay: 140ms;
-}
-.hero-text > :nth-child(4) {
-  animation-delay: 210ms;
 }
 .portrait-col {
   animation: fade 1200ms var(--ease) 180ms both;
@@ -445,67 +414,7 @@ a:hover {
   transition: transform 200ms var(--ease), color 150ms ease;
 }
 
-/* the two lead projects: cards */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem 3rem;
-}
-
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.card::before {
-  content: '(' counter(project, lower-alpha) ')';
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-}
-
-.card-name {
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 2.125rem;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
-.card-name a {
-  text-decoration: none;
-}
-
-.card-note {
-  flex: 1;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.card-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-}
-
-.card.has-link:hover .card-name a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.12em;
-}
-
-.card.has-link:hover .arrow {
-  transform: translate(2px, -2px);
-}
-
-/* the rest: an index, one row per project */
+/* one row per project */
 
 .project-group .index {
   margin: 0 -0.75rem;
@@ -558,7 +467,7 @@ a:hover {
   transform: translate(2px, -2px);
 }
 
-/* the whole row or card is clickable through its one link */
+/* the whole row is clickable through its one link */
 .has-link .project-link::after {
   content: '';
   position: absolute;
@@ -566,18 +475,10 @@ a:hover {
   border-radius: inherit;
 }
 
-.card.has-link .project-link::after {
-  border-radius: 0;
-}
-
 /* keyboard jumps (Shortcuts.js) focus the project they land on and give it
    a highlight that fades out */
 .project.flash {
   animation: mark 1.8s ease-out;
-}
-
-.card.flash {
-  animation: mark-card 1.8s ease-out;
 }
 
 @keyframes mark {
@@ -587,16 +488,6 @@ a:hover {
   }
   to {
     background-color: transparent;
-  }
-}
-
-@keyframes mark-card {
-  from,
-  35% {
-    background-color: var(--mark);
-  }
-  to {
-    background-color: var(--surface);
   }
 }
 
@@ -807,7 +698,7 @@ kbd {
   }
 
   .hero h1 {
-    margin: 1.25rem 0;
+    margin: 0 0 1.25rem;
     font-size: clamp(3.5rem, 30vw, 8rem);
     line-height: 0.9;
   }
@@ -829,10 +720,6 @@ kbd {
 
   .section-label {
     position: static;
-  }
-
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .project {
@@ -881,7 +768,6 @@ kbd {
 
   .hero-text > *,
   .portrait-col,
-  .status-dot,
   .shortcuts[open] {
     animation: none;
   }

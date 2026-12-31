@@ -16,11 +16,9 @@ const sections = [
 
 const projectGroups = [
   {
-    featured: true,
     items: [
       {
         name: 'antenna',
-        meta: 'ios',
         note: 'live radio from around the world, for ios. you never know what a frequency is playing until you hear it, and it learns what you care about just from how you listen. built at almadata, coming to the app store.',
       },
       {
@@ -166,7 +164,6 @@ const projects = projectGroups
   .map((project) => ({ id: projectId(project.name) }));
 
 // "https://www.untoldwant.com/" -> "untoldwant.com"
-const host = (url) => new URL(url).hostname.replace(/^www\./, '');
 
 function ArrowIcon() {
   return (
@@ -296,29 +293,6 @@ function Project({ project, index }) {
   );
 }
 
-function FeaturedProject({ project, index }) {
-  return (
-    <li
-      id={projectId(project.name)}
-      className={project.url ? 'card has-link' : 'card'}
-      tabIndex={-1}
-      style={{ '--i': index }}
-      data-reveal
-    >
-      <span className="card-name">
-        <ProjectName project={project} />
-      </span>
-      <span className="visually-hidden">, </span>
-      <span className="card-note">{project.note}</span>
-      <span className="card-meta" aria-hidden="true">
-        {' '}
-        {project.url ? host(project.url) : project.meta}
-        {project.url && <ArrowIcon />}
-      </span>
-    </li>
-  );
-}
-
 // fade blocks in as they scroll into view. without IntersectionObserver
 // (old browsers, tests) or with reduced motion, everything just shows.
 function useReveal() {
@@ -382,10 +356,6 @@ function App() {
         <main className="main">
           <div className="hero">
             <div className="hero-text">
-              <span className="status">
-                <span className="status-dot" aria-hidden="true" />
-                open to full-time roles
-              </span>
               <BinaryName text={NAME} />
               <p className="lede">
                 i'm a software engineer and co-founder of{' '}
@@ -450,16 +420,8 @@ function App() {
               {projectGroups.map((group) => {
                 const start = letter;
                 letter += group.items.length;
-                const Item = group.featured ? FeaturedProject : Project;
                 return (
-                  <div
-                    className={
-                      group.featured
-                        ? 'project-group is-featured'
-                        : 'project-group'
-                    }
-                    key={group.items[0].name}
-                  >
+                  <div className="project-group" key={group.items[0].name}>
                     {group.label && (
                       <div className="group-head" data-reveal>
                         <h3 className={`tag tag-${group.tone}`}>
@@ -471,11 +433,11 @@ function App() {
                       </div>
                     )}
                     <ol
-                      className={group.featured ? 'cards' : 'index'}
+                      className="index"
                       style={{ counterReset: `project ${start}` }}
                     >
                       {group.items.map((project, index) => (
-                        <Item
+                        <Project
                           key={project.name}
                           project={project}
                           index={index}
@@ -490,8 +452,7 @@ function App() {
 
           <Section number={3}>
             <p className="contact-line" data-reveal>
-              i'm open to full-time roles right now. the easiest way to reach me
-              is email.
+              the easiest way to reach me is email.
             </p>
             <ul className="contact-links" data-reveal>
               <li data-label="email">
