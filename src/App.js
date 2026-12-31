@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import './App.css';
 import photo from './assets/profile.jpeg';
 import BinaryName from './BinaryName';
+import { installPressFeedback } from './feedback';
 import Shortcuts from './Shortcuts';
 
 const EMAIL = 'bhandarinischal2003@gmail.com';
@@ -323,6 +324,7 @@ function useReveal() {
 
 function App() {
   useReveal();
+  useEffect(installPressFeedback, []);
   let letter = 0;
 
   return (

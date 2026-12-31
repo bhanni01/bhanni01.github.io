@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { tick } from './feedback';
 
 // Keyboard shortcuts. Nothing on the page mentions them: pressing ? opens
 // this list, the way gmail does it.
@@ -55,6 +56,7 @@ function Shortcuts({ sections, projects }) {
       const list = dialog.current;
       if (event.key === '?') {
         event.preventDefault();
+        tick();
         if (list.open) {
           list.close();
         } else {
@@ -78,6 +80,7 @@ function Shortcuts({ sections, projects }) {
       if (!id) return;
 
       event.preventDefault();
+      tick();
       if (list.open) list.close();
       jumpTo(id, isProject);
     }
