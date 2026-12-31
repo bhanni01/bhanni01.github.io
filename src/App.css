@@ -265,6 +265,7 @@ button {
   letter-spacing: 0.01em;
   line-height: 1.5;
   text-align: center;
+  text-wrap: balance;
 }
 
 .portrait {
