@@ -218,47 +218,10 @@ a:hover {
   line-height: 1.55;
 }
 
-.actions {
+.portrait-col {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 2.25rem;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  height: 2.5rem;
-  padding: 0 1.05rem;
-  border: 1px solid var(--ink);
-  border-radius: 6px;
-  background: var(--ink);
-  color: #ffffff;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 150ms ease, border-color 150ms ease,
-    transform 150ms var(--ease);
-}
-
-.button:hover {
-  border-color: #333333;
-  background: #333333;
-}
-
-.button:active {
-  transform: scale(0.98);
-}
-
-.button-quiet {
-  border-color: var(--line);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.button-quiet:hover {
-  border-color: var(--line-strong);
-  background: var(--hover);
+  flex-direction: column;
+  gap: 0.875rem;
 }
 
 .portrait {
@@ -289,8 +252,77 @@ a:hover {
 .hero-text > :nth-child(4) {
   animation-delay: 210ms;
 }
-.portrait {
+.portrait-col {
   animation: fade 1200ms var(--ease) 180ms both;
+}
+
+/* small icon links under the photo */
+.social {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.social-link {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, transform 150ms var(--ease);
+}
+
+.social-link:hover {
+  border-color: var(--line-strong);
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.social-link:active {
+  transform: scale(0.96);
+}
+
+.social-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* the name, written in flickering bits (BinaryName.js). a bit sits on top of
+   its hidden letter, on the same baseline, so the line never shifts */
+.binary-word {
+  white-space: nowrap;
+}
+
+.binary-char {
+  display: inline-grid;
+  align-items: baseline;
+  justify-items: center;
+}
+
+.binary-char > * {
+  grid-area: 1 / 1;
+}
+
+.binary-char.is-bit .binary-glyph {
+  visibility: hidden;
+}
+
+.binary-bit {
+  font-family: var(--mono);
+  font-size: var(--bit-size, 0.6em);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.wordmark {
+  --bit-size: 0.85em;
+}
+
+.footer {
+  --bit-size: 1em;
 }
 
 @keyframes rise {
@@ -790,8 +822,11 @@ kbd {
     padding: 3.5rem 0 4rem;
   }
 
-  .portrait {
+  .portrait-col {
     order: -1;
+  }
+
+  .portrait {
     width: 5.5rem;
   }
 
@@ -871,14 +906,14 @@ kbd {
   }
 
   .hero-text > *,
-  .portrait,
+  .portrait-col,
   .status-dot,
   .shortcuts[open] {
     animation: none;
   }
 
   .arrow,
-  .button {
+  .social-link {
     transition: none;
   }
 }

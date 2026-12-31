@@ -21,8 +21,8 @@ test('introduces Nischal and offers a way to get in touch', () => {
     screen.getByRole('heading', { level: 1, name: 'nischal bhandari' })
   ).toBeInTheDocument();
   expect(
-    screen.getByRole('link', { name: 'bhanni01@luther.edu' })
-  ).toHaveAttribute('href', 'mailto:bhanni01@luther.edu');
+    screen.getByRole('link', { name: 'bhandarinischal2003@gmail.com' })
+  ).toHaveAttribute('href', 'mailto:bhandarinischal2003@gmail.com');
 });
 
 test('every outline entry points at a section on the page', () => {
