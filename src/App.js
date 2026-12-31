@@ -332,9 +332,14 @@ function App() {
       <div className="page" id="top">
         <header className="topbar">
           <div className="topbar-inner">
-            <a className="wordmark" href="#top">
-              {NAME}
-            </a>
+            <BinaryName
+              as="a"
+              className="wordmark"
+              href="#top"
+              text={NAME}
+              density={6.5}
+              minDigit={1}
+            />
             <nav className="outline" aria-label="Outline">
               <ol>
                 {sections.map((section, index) => (
@@ -423,9 +428,7 @@ function App() {
                   <div className="project-group" key={group.items[0].name}>
                     {group.label && (
                       <div className="group-head" data-reveal>
-                        <h3 className="tag">
-                          {group.label}
-                        </h3>
+                        <h3 className="tag">{group.label}</h3>
                         <span className="group-count" aria-hidden="true">
                           {group.items.length}
                         </span>

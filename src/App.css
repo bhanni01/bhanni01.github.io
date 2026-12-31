@@ -132,9 +132,11 @@ button {
 }
 
 .wordmark {
+  display: inline-block;
   color: var(--ink);
+  font-family: var(--serif);
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -718,7 +720,7 @@ kbd {
   }
 
   /* on narrow screens the name takes two lines, so the digits have room */
-  .binary-name {
+  .hero .binary-name {
     white-space: normal;
   }
 

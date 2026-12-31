@@ -1,21 +1,21 @@
 import { useEffect, useRef } from 'react';
 
-// The name in the hero, drawn as a field of 0s and 1s in the shape of its
-// letters, with the digits flickering.
+// The name, drawn as a field of 0s and 1s in the shape of its letters, with
+// the digits flickering. Used twice: the big heading in the hero and the small
+// link in the top bar.
 //
-// How: the name is painted once, offscreen, in the heading's own font, size
+// How: the name is painted once, offscreen, in the element's own font, size
 // and letter spacing. That picture is a stencil. A grid of small mono digits
 // is laid over it, and each cell that falls inside a letter keeps a digit,
 // fainter where the stencil only partly covers the cell (edges, hairlines).
-// A canvas on top of the heading draws those digits and flips a few of them
+// A canvas on top of the element draws those digits and flips a few of them
 // every frame.
 //
-// The real text stays in the heading, transparent once the canvas is up, so
+// The real text stays in the element, transparent once the canvas is up, so
 // screen readers, search, copy and paste, and the layout all use it. Without
 // canvas or matchMedia (tests) it just shows as text. With reduced motion the
 // digits are drawn once and stay still.
 
-const SERIF = '"Instrument Serif", Georgia, serif';
 const MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
 const FRAME_MS = 70; // about 14 flicker frames a second
 const FLIP_SHARE = 0.05; // share of digits that flip each frame
@@ -30,23 +30,33 @@ class NoopObserver {
 
 const randomBit = () => (Math.random() < 0.5 ? '0' : '1');
 
-function BinaryName({ text }) {
-  const heading = useRef(null);
+// density: font size divided by digit size. a small name needs a denser grid
+// so its letters still read, even though the digits are then too small to.
+function BinaryName({
+  text,
+  as: Tag = 'h1',
+  className = '',
+  density = 22,
+  minDigit = 4,
+  ...rest
+}) {
+  const host = useRef(null);
   const canvasRef = useRef(null);
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return undefined;
-    const h1 = heading.current;
+    const el = host.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext ? canvas.getContext('2d') : null;
     if (!ctx) return undefined;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-      .matches;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let cells = [];
     let width = 0;
     let height = 0;
     let layoutKey = '';
+    let small = false;
+    let floor = 0.15;
     let raf = 0;
     let resizeRaf = 0;
     let last = 0;
@@ -55,28 +65,29 @@ function BinaryName({ text }) {
     let alive = true;
 
     function build() {
-      const style = getComputedStyle(h1);
+      const style = getComputedStyle(el);
       const size = parseFloat(style.fontSize);
       const spacing = parseFloat(style.letterSpacing) || 0;
-      const box = h1.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
       const bleed = Math.round(size * 0.2);
       width = Math.ceil(box.width) + bleed * 2;
       height = Math.ceil(box.height) + bleed * 2;
       layoutKey = `${Math.round(box.width)}|${Math.round(box.height)}|${size}`;
 
-      // the stencil, at twice the resolution for cleaner edges
-      const scale = 2;
+      // the stencil, at a higher resolution for cleaner edges (more for small
+      // text, where a pixel is a big share of a letter)
+      const scale = Math.max(2, Math.ceil(48 / size));
       const stencil = document.createElement('canvas');
       stencil.width = width * scale;
       stencil.height = height * scale;
       const s = stencil.getContext('2d');
       s.scale(scale, scale);
-      s.font = `400 ${size}px ${SERIF}`;
+      s.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
       s.textBaseline = 'alphabetic';
       const ascent = s.measureText(text).fontBoundingBoxAscent ?? size * 0.8;
       // where each word actually sits, so the digits follow the text even
       // when the name wraps onto two lines
-      const node = h1.querySelector('.binary-text').firstChild;
+      const node = el.querySelector('.binary-text').firstChild;
       const words = [];
       const range = document.createRange();
       for (const match of text.matchAll(/\S+/g)) {
@@ -115,18 +126,28 @@ function BinaryName({ text }) {
       const alpha = s.getImageData(0, 0, stencil.width, stencil.height).data;
 
       // the digit grid
-      const digit = Math.max(4, Math.min(8, size / 22));
+      const digit = Math.max(minDigit, Math.min(8, size / density));
+      // tiny digits lose most of their ink to anti-aliasing, so small names
+      // get a heavier weight and a higher floor on opacity
+      small = digit < 3;
+      floor = small ? 0.45 : 0.15;
       const cellW = digit * 0.6;
       const cellH = digit * 0.86;
       const sample = (x, y) =>
-        alpha[(Math.floor(y * scale) * stencil.width + Math.floor(x * scale)) * 4 + 3];
+        alpha[
+          (Math.floor(y * scale) * stencil.width + Math.floor(x * scale)) * 4 +
+            3
+        ];
       cells = [];
       for (let y = 0; y + cellH <= height; y += cellH) {
         for (let x = 0; x + cellW <= width; x += cellW) {
           let sum = 0;
           for (let sy = 0; sy < 3; sy += 1) {
             for (let sx = 0; sx < 3; sx += 1) {
-              sum += sample(x + (cellW * (sx + 0.5)) / 3, y + (cellH * (sy + 0.5)) / 3);
+              sum += sample(
+                x + (cellW * (sx + 0.5)) / 3,
+                y + (cellH * (sy + 0.5)) / 3
+              );
             }
           }
           const cover = sum / (9 * 255);
@@ -152,10 +173,10 @@ function BinaryName({ text }) {
       canvas.style.left = `${-bleed}px`;
       canvas.style.top = `${-bleed}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `400 ${digit}px ${MONO}`;
+      ctx.font = `${small ? 500 : 400} ${digit}px ${MONO}`;
       ctx.textBaseline = 'top';
       ctx.fillStyle = style.color;
-      h1.classList.add('is-binary');
+      el.classList.add('is-binary');
     }
 
     function draw(now) {
@@ -167,7 +188,7 @@ function BinaryName({ text }) {
           : Math.min(1, Math.max(0, (age - cell.born) / 220));
         if (shown === 0) continue;
         const dim = now < cell.dimUntil ? 0.15 : 1;
-        ctx.globalAlpha = shown * dim * (0.15 + 0.85 * cell.cover);
+        ctx.globalAlpha = shown * dim * (floor + (1 - floor) * cell.cover);
         ctx.fillText(cell.bit, cell.x, cell.y);
       }
       ctx.globalAlpha = 1;
@@ -185,7 +206,8 @@ function BinaryName({ text }) {
         cell.bit = cell.bit === '0' ? '1' : '0';
       }
       for (let k = 0; k < Math.ceil(n * DIM_SHARE); k += 1) {
-        cells[(Math.random() * n) | 0].dimUntil = now + 120 + Math.random() * 220;
+        cells[(Math.random() * n) | 0].dimUntil =
+          now + 120 + Math.random() * 220;
       }
       draw(now);
     }
@@ -193,21 +215,24 @@ function BinaryName({ text }) {
     const resize = new (window.ResizeObserver || NoopObserver)(() => {
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
-        const box = h1.getBoundingClientRect();
-        const size = parseFloat(getComputedStyle(h1).fontSize);
+        const box = el.getBoundingClientRect();
+        const size = parseFloat(getComputedStyle(el).fontSize);
         const key = `${Math.round(box.width)}|${Math.round(box.height)}|${size}`;
         if (key === layoutKey) return;
         build();
         draw(performance.now());
       });
     });
-    const visibility = new (window.IntersectionObserver || NoopObserver)(([entry]) => {
-      onScreen = entry.isIntersecting;
-    });
+    const visibility = new (window.IntersectionObserver || NoopObserver)(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+      }
+    );
 
+    const { fontWeight, fontFamily } = getComputedStyle(el);
     const fonts = document.fonts
       ? Promise.all([
-          document.fonts.load(`400 100px ${SERIF}`),
+          document.fonts.load(`${fontWeight} 100px ${fontFamily}`),
           document.fonts.load(`400 10px ${MONO}`),
         ])
       : Promise.resolve();
@@ -218,8 +243,8 @@ function BinaryName({ text }) {
         build();
         start = performance.now();
         draw(start);
-        resize.observe(h1);
-        visibility.observe(h1);
+        resize.observe(el);
+        visibility.observe(el);
         if (!still) raf = requestAnimationFrame(frame);
       });
 
@@ -229,15 +254,15 @@ function BinaryName({ text }) {
       cancelAnimationFrame(resizeRaf);
       resize.disconnect();
       visibility.disconnect();
-      h1.classList.remove('is-binary');
+      el.classList.remove('is-binary');
     };
-  }, [text]);
+  }, [text, density, minDigit]);
 
   return (
-    <h1 ref={heading} className="binary-name">
+    <Tag ref={host} className={`binary-name ${className}`.trim()} {...rest}>
       <span className="binary-text">{text}</span>
       <canvas ref={canvasRef} className="binary-canvas" aria-hidden="true" />
-    </h1>
+    </Tag>
   );
 }
 

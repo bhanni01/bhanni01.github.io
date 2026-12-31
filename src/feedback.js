@@ -8,7 +8,7 @@
 // iOS 18 toggling an <input type="checkbox" switch> plays the system haptic,
 // so a hidden one is toggled on each press.
 
-const PRESSABLE = "a[href], button, summary";
+const PRESSABLE = 'a[href], button, summary';
 
 let ctx;
 let tickBuffer;
@@ -21,9 +21,9 @@ function audio() {
     // phones only: macs have no silent switch to follow
     if (
       navigator.audioSession &&
-      window.matchMedia?.("(pointer: coarse)").matches
+      window.matchMedia?.('(pointer: coarse)').matches
     )
-      navigator.audioSession.type = "ambient";
+      navigator.audioSession.type = 'ambient';
   } catch {
     // older safari: no audio session control, the tick still plays
   }
@@ -55,7 +55,7 @@ function play(context) {
   // a slightly different pitch each time, so fast taps don't sound looped
   source.playbackRate.value = 0.96 + Math.random() * 0.08;
   const highpass = context.createBiquadFilter();
-  highpass.type = "highpass";
+  highpass.type = 'highpass';
   highpass.frequency.value = 800;
   const gain = context.createGain();
   gain.gain.value = 0.6;
@@ -69,25 +69,25 @@ function play(context) {
 export function tick() {
   const context = audio();
   if (!context) return;
-  if (context.state === "suspended") context.resume();
+  if (context.state === 'suspended') context.resume();
   play(context);
 }
 
 let hapticLabel;
 
 export function haptic() {
-  if (typeof navigator.vibrate === "function") {
+  if (typeof navigator.vibrate === 'function') {
     navigator.vibrate(10);
     return;
   }
-  if (!window.matchMedia?.("(pointer: coarse)").matches) return;
+  if (!window.matchMedia?.('(pointer: coarse)').matches) return;
   if (!hapticLabel) {
-    hapticLabel = document.createElement("label");
-    hapticLabel.setAttribute("aria-hidden", "true");
-    hapticLabel.style.display = "none";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.setAttribute("switch", "");
+    hapticLabel = document.createElement('label');
+    hapticLabel.setAttribute('aria-hidden', 'true');
+    hapticLabel.style.display = 'none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
     input.tabIndex = -1;
     hapticLabel.append(input);
     document.body.append(hapticLabel);
@@ -104,11 +104,11 @@ export function installPressFeedback() {
     if (event.button !== 0) return;
     const target = event.target.closest?.(PRESSABLE);
     if (!target) return;
-    if (event.pointerType === "mouse") {
+    if (event.pointerType === 'mouse') {
       // a mouse or trackpad press counts as a gesture, so audio can start
       // right here, even on the first click
       tick();
-    } else if (ctx?.state === "running") {
+    } else if (ctx?.state === 'running') {
       play(ctx);
     } else {
       // a first touch can't start audio yet: the click that follows does
@@ -129,12 +129,12 @@ export function installPressFeedback() {
   // touches
   const noop = () => {};
 
-  document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("click", onClick, true);
-  document.addEventListener("touchstart", noop, { passive: true });
+  document.addEventListener('pointerdown', onPointerDown, true);
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('touchstart', noop, { passive: true });
   return () => {
-    document.removeEventListener("pointerdown", onPointerDown, true);
-    document.removeEventListener("click", onClick, true);
-    document.removeEventListener("touchstart", noop);
+    document.removeEventListener('pointerdown', onPointerDown, true);
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('touchstart', noop);
   };
 }
