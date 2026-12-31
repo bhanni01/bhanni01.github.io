@@ -332,14 +332,16 @@ function App() {
       <div className="page" id="top">
         <header className="topbar">
           <div className="topbar-inner">
-            <BinaryName
-              as="a"
-              className="wordmark"
-              href="#top"
-              text={NAME}
-              density={6.5}
-              minDigit={1}
-            />
+            <h1 className="site-title">
+              <BinaryName
+                as="a"
+                className="wordmark"
+                href="#top"
+                text={NAME}
+                density={9}
+                minDigit={1}
+              />
+            </h1>
             <nav className="outline" aria-label="Outline">
               <ol>
                 {sections.map((section, index) => (
@@ -360,9 +362,9 @@ function App() {
         <main className="main">
           <div className="hero">
             <div className="hero-text">
-              <BinaryName text={NAME} />
               <p className="lede">
-                i'm a software engineer and co-founder of{' '}
+                i'm a software engineer and{' '}
+                <span className="nowrap">co-founder</span> of{' '}
                 <External href="https://almadata.io">almadata</External>, based
                 in cambridge, ma.
               </p>

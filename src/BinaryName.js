@@ -74,6 +74,12 @@ function BinaryName({
       height = Math.ceil(box.height) + bleed * 2;
       layoutKey = `${Math.round(box.width)}|${Math.round(box.height)}|${size}`;
 
+      const digit = Math.max(minDigit, Math.min(8, size / density));
+      // small digits lose much of their ink to anti-aliasing, so a small name
+      // gets heavier digits and a higher floor on opacity
+      small = digit < 5;
+      floor = small ? 0.45 : 0.15;
+
       // the stencil, at a higher resolution for cleaner edges (more for small
       // text, where a pixel is a big share of a letter)
       const scale = Math.max(2, Math.ceil(48 / size));
@@ -103,8 +109,9 @@ function BinaryName({
           });
         }
       }
-      // a thin outline thickens the hairlines so they survive the grid
-      s.lineWidth = size * 0.022;
+      // an outline thickens the strokes so they survive the grid. a small name
+      // gets a much thicker one: there its stems are thinner than one digit.
+      s.lineWidth = size * (small ? 0.035 : 0.022);
       s.lineJoin = 'round';
       const paint = (str, x, baseline) => {
         s.fillText(str, x, baseline);
@@ -126,11 +133,6 @@ function BinaryName({
       const alpha = s.getImageData(0, 0, stencil.width, stencil.height).data;
 
       // the digit grid
-      const digit = Math.max(minDigit, Math.min(8, size / density));
-      // tiny digits lose most of their ink to anti-aliasing, so small names
-      // get a heavier weight and a higher floor on opacity
-      small = digit < 3;
-      floor = small ? 0.45 : 0.15;
       const cellW = digit * 0.6;
       const cellH = digit * 0.86;
       const sample = (x, y) =>
@@ -151,7 +153,9 @@ function BinaryName({
             }
           }
           const cover = sum / (9 * 255);
-          if (cover > 0.3) {
+          // a small name keeps only cells well inside a stroke, so the holes
+          // in letters like a and e stay open
+          if (cover > (small ? 0.4 : 0.3)) {
             cells.push({
               x,
               y,
