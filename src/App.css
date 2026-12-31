@@ -21,8 +21,6 @@
   --wrap: 68rem;
   --gutter: 2rem;
   --topbar: 4rem;
-  --body-size: 1.0625rem;
-  --body-leading: 1.7;
 }
 
 *,
@@ -196,18 +194,22 @@ button {
   grid-template-columns: minmax(0, 1fr) 15rem;
   align-items: center;
   gap: 4rem;
-  padding: 5rem 0;
+  padding: 6rem 0;
 }
 
 .nowrap {
   white-space: nowrap;
 }
 
+/* with the name up in the top bar, this line leads the page */
 .lede {
-  max-width: 34rem;
+  max-width: 32rem;
   margin: 0;
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .portrait-col {
@@ -349,8 +351,8 @@ button {
 
 .prose p {
   margin: 0 0 1.25rem;
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
+  font-size: 1.0625rem;
+  line-height: 1.7;
 }
 
 .prose p:last-child {
@@ -432,8 +434,9 @@ button {
 }
 
 .project-name {
-  font-size: var(--body-size);
+  color: var(--ink);
   font-weight: 500;
+  letter-spacing: -0.005em;
 }
 
 .project-name a {
@@ -441,8 +444,9 @@ button {
 }
 
 .project-note {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
 
 .project .arrow {
@@ -493,9 +497,12 @@ button {
 
 .contact-line {
   max-width: 34rem;
-  margin: 0 0 1.25rem;
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
+  margin: 0 0 2.5rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.875rem, 3.6vw, 2.625rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 
 .contact-links {
@@ -509,9 +516,7 @@ button {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
   align-items: baseline;
-  padding: 0.25rem 0;
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
+  padding: 0.4rem 0;
 }
 
 .contact-links li::before {
@@ -522,6 +527,7 @@ button {
 }
 
 .contact-links a {
+  color: var(--ink);
   text-decoration-color: transparent;
 }
 
@@ -691,6 +697,10 @@ kbd {
 
   .portrait img {
     border-radius: 10px;
+  }
+
+  .lede {
+    font-size: 1.75rem;
   }
 
   .section {
