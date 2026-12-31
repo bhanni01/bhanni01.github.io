@@ -7,7 +7,6 @@ import Shortcuts from './Shortcuts';
 
 const EMAIL = 'bhandarinischal2003@gmail.com';
 const NAME = 'nischal bhandari';
-const ESC_COMMIT = 'https://github.com/driceroland/Search/commit/ec00d49';
 
 const sections = [
   { id: 'what-i-do', title: 'what i do' },
@@ -70,7 +69,7 @@ const projectGroups = [
       {
         name: 'search',
         url: 'https://github.com/driceroland/Search/commits?author=bhanni01',
-        note: "three features that landed in office commun's small macos browser, including the esc one above.",
+        note: "three features that landed in office commun's small macos browser.",
       },
       {
         name: 'eduagent nepal',
@@ -401,11 +400,7 @@ function App() {
             <div className="prose" data-reveal>
               <p>
                 i like quiet software. i keep cutting until what's left feels
-                curated, then i fix the small things, like making{' '}
-                <External href={ESC_COMMIT}>
-                  esc close a new tab you never used
-                </External>
-                .
+                curated, then i fix the small things.
               </p>
               <p>
                 what i care about is how it feels to use: good, unhurried, with
