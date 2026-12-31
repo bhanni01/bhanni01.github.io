@@ -359,10 +359,8 @@ function App() {
       <div className="page" id="top">
         <header className="topbar">
           <div className="topbar-inner">
-            <a className="wordmark" href="#top" aria-label={NAME}>
-              <span aria-hidden="true">
-                <BinaryName text={NAME} idle={5200} />
-              </span>
+            <a className="wordmark" href="#top">
+              {NAME}
             </a>
             <nav className="outline" aria-label="Outline">
               <ol>
@@ -388,11 +386,7 @@ function App() {
                 <span className="status-dot" aria-hidden="true" />
                 open to full-time roles
               </span>
-              <h1 aria-label={NAME}>
-                <span aria-hidden="true">
-                  <BinaryName text={NAME} />
-                </span>
-              </h1>
+              <BinaryName text={NAME} />
               <p className="lede">
                 i'm a software engineer and co-founder of{' '}
                 <External href="https://almadata.io">almadata</External>, based
@@ -518,12 +512,7 @@ function App() {
         </main>
 
         <footer className="footer">
-          <span>
-            <span className="visually-hidden">{NAME}</span>
-            <span aria-hidden="true">
-              <BinaryName text={NAME} intro={false} idle={7000} />
-            </span>
-          </span>
+          <span>{NAME}</span>
           <span>cambridge, ma</span>
         </footer>
       </div>
