@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import './App.css';
 import photo from './assets/profile.jpeg';
-import BinaryMandala, { MandalaSeal } from './BinaryMandala';
 import BinaryName from './BinaryName';
+import MandalaSeal from './MandalaSeal';
 import { installPressFeedback } from './feedback';
 import Shortcuts from './Shortcuts';
 
@@ -351,7 +351,6 @@ function App() {
 
         <main className="main">
           <div className="hero">
-            <BinaryMandala />
             <div className="hero-text">
               <p className="lede">
                 i'm a software engineer and founder of{' '}
@@ -384,9 +383,6 @@ function App() {
                   </a>
                 ))}
               </div>
-              <p className="mandala-note">
-                mandala drawn in code, after the thangka grid.
-              </p>
             </div>
           </div>
 
