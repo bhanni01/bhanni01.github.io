@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import './App.css';
 import photo from './assets/profile.jpeg';
 import Shortcuts from './Shortcuts';
 
 const EMAIL = 'bhanni01@luther.edu';
 const ESC_COMMIT = 'https://github.com/driceroland/Search/commit/ec00d49';
+const RESUME = `${process.env.PUBLIC_URL}/nischalbhandari.pdf`;
 
 const sections = [
   { id: 'what-i-do', title: 'what i do' },
@@ -13,9 +15,11 @@ const sections = [
 
 const projectGroups = [
   {
+    featured: true,
     items: [
       {
         name: 'antenna',
+        meta: 'ios',
         note: 'live radio from around the world, for ios. you never know what a frequency is playing until you hear it, and it learns what you care about just from how you listen. built at almadata, coming to the app store.',
       },
       {
@@ -27,6 +31,7 @@ const projectGroups = [
   },
   {
     label: 'you can use these',
+    tone: 'green',
     items: [
       {
         name: 'boston area bestie',
@@ -62,6 +67,7 @@ const projectGroups = [
   },
   {
     label: 'you can read the code',
+    tone: 'blue',
     items: [
       {
         name: 'search',
@@ -99,17 +105,15 @@ const projectGroups = [
         note: 'etf pair-trading research: signal screener, stress tests, and backtests.',
       },
       {
-        name: 'swiftshift',
-        note: 'product exploration: moves old websites to next.js without losing their seo signals.',
-      },
-      {
-        name: 'ai engineering fundamentals',
-        note: 'an 8-hour hands-on curriculum i built on prompts, embeddings, rag, and agents.',
+        name: 'gassplit',
+        url: 'https://github.com/bhanni01/gassplit',
+        note: 'splits gas costs on shared rides, with qr friend codes, real epa mpg data, and live chat. in progress.',
       },
     ],
   },
   {
     label: 'no public link',
+    tone: 'neutral',
     items: [
       {
         name: 'mayo medical imaging portal',
@@ -120,8 +124,12 @@ const projectGroups = [
         note: "co-founded nepal's largest freelancing platform and built its app. 1,000+ registered freelancers.",
       },
       {
-        name: 'gassplit',
-        note: 'splits gas costs on shared rides, with qr friend codes, real epa mpg data, and live chat. in progress.',
+        name: 'swiftshift',
+        note: 'product exploration: moves old websites to next.js without losing their seo signals.',
+      },
+      {
+        name: 'ai engineering fundamentals',
+        note: 'an 8-hour hands-on curriculum i built on prompts, embeddings, rag, and agents.',
       },
       {
         name: 'kind roots',
@@ -156,9 +164,34 @@ const projects = projectGroups
   .flatMap((group) => group.items)
   .map((project) => ({ id: projectId(project.name) }));
 
-function External({ href, children }) {
+// "https://www.untoldwant.com/" -> "untoldwant.com"
+const host = (url) => new URL(url).hostname.replace(/^www\./, '');
+
+function ArrowIcon() {
   return (
-    <a href={href} target="_blank" rel="noreferrer">
+    <svg
+      className="arrow"
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M5 11 11 5M6 5h5v5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function External({ href, children, className }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={className}>
       {children}
     </a>
   );
@@ -173,37 +206,159 @@ function Section({ number, children }) {
       aria-labelledby={`${id}-title`}
       tabIndex={-1}
     >
-      <header className="running-head">
+      <header className="section-label" data-reveal>
+        <span className="section-number" aria-hidden="true">
+          {String(number).padStart(2, '0')}
+        </span>
         <h2 id={`${id}-title`}>{title}</h2>
-        <span aria-hidden="true">{number}</span>
       </header>
-      {children}
+      <div className="section-body">{children}</div>
     </section>
   );
 }
 
+function ProjectName({ project }) {
+  return project.url ? (
+    <External href={project.url} className="project-link">
+      {project.name}
+    </External>
+  ) : (
+    project.name
+  );
+}
+
+// the hidden comma keeps "name, note" reading as one sentence for screen
+// readers and in plain text; on screen the name and note are laid out apart
+function Project({ project, index }) {
+  return (
+    <li
+      id={projectId(project.name)}
+      className={project.url ? 'project has-link' : 'project'}
+      tabIndex={-1}
+      style={{ '--i': index }}
+      data-reveal
+    >
+      <span className="project-name">
+        <ProjectName project={project} />
+      </span>
+      <span className="visually-hidden">, </span>
+      <span className="project-note">{project.note}</span>
+      {project.url && <ArrowIcon />}
+    </li>
+  );
+}
+
+function FeaturedProject({ project, index }) {
+  return (
+    <li
+      id={projectId(project.name)}
+      className={project.url ? 'card has-link' : 'card'}
+      tabIndex={-1}
+      style={{ '--i': index }}
+      data-reveal
+    >
+      <span className="card-name">
+        <ProjectName project={project} />
+      </span>
+      <span className="visually-hidden">, </span>
+      <span className="card-note">{project.note}</span>
+      <span className="card-meta" aria-hidden="true">
+        {' '}
+        {project.url ? host(project.url) : project.meta}
+        {project.url && <ArrowIcon />}
+      </span>
+    </li>
+  );
+}
+
+// fade blocks in as they scroll into view. without IntersectionObserver
+// (old browsers, tests) or with reduced motion, everything just shows.
+function useReveal() {
+  useEffect(() => {
+    const reduce = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (!('IntersectionObserver' in window) || reduce) return;
+
+    const root = document.documentElement;
+    root.classList.add('reveal-ready');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -6% 0px' }
+    );
+    document
+      .querySelectorAll('[data-reveal]')
+      .forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      root.classList.remove('reveal-ready');
+    };
+  }, []);
+}
+
 function App() {
+  useReveal();
+  let letter = 0;
+
   return (
     <>
-      <div className="page">
-        <nav className="outline" aria-label="Outline">
-          <h1>nischal bhandari</h1>
-          <ol>
-            {sections.map((section, index) => (
-              <li key={section.id}>
-                <a href={`#${section.id}`}>
-                  <span>{section.title}</span>
-                  <span className="outline-number" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+      <div className="page" id="top">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <a className="wordmark" href="#top">
+              nischal bhandari
+            </a>
+            <nav className="outline" aria-label="Outline">
+              <ol>
+                {sections.map((section, index) => (
+                  <li key={section.id}>
+                    <a href={`#${section.id}`}>
+                      <span className="outline-number" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span>{section.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </div>
+        </header>
 
-        <main className="sheet">
-          <Section number={1}>
+        <main className="main">
+          <div className="hero">
+            <div className="hero-text">
+              <span className="status">
+                <span className="status-dot" aria-hidden="true" />
+                open to full-time roles
+              </span>
+              <h1>nischal bhandari</h1>
+              <p className="lede">
+                i'm a software engineer and co-founder of{' '}
+                <External href="https://almadata.io">almadata</External>, based
+                in cambridge, ma.
+              </p>
+              <div className="actions">
+                <a className="button" href={`mailto:${EMAIL}`}>
+                  email me
+                </a>
+                <External href={RESUME} className="button button-quiet">
+                  résumé
+                </External>
+                <External
+                  href="https://github.com/bhanni01"
+                  className="button button-quiet"
+                >
+                  github
+                </External>
+              </div>
+            </div>
             <figure className="portrait">
               <img
                 src={photo}
@@ -212,72 +367,90 @@ function App() {
                 alt="Nischal Bhandari in a navy t-shirt with arms crossed, standing in front of green trees"
               />
             </figure>
-            <p>
-              i'm nischal bhandari, a software engineer and co-founder of{' '}
-              <External href="https://almadata.io">almadata</External>. i'm based
-              in cambridge, ma, and open to full-time roles.
-            </p>
-            <p>
-              i like quiet software. i keep cutting until what's left feels
-              curated, then i fix the small things, like making{' '}
-              <External href={ESC_COMMIT}>
-                esc close a new tab you never used
-              </External>
-              .
-            </p>
-            <p>
-              what i care about is how it feels to use: good, unhurried, with room
-              for your own thoughts.
-            </p>
-            <p>
-              before this i was a software engineer intern at mayo clinic, and
-              before that i spent a little over two years on financial-services
-              data at kingland systems, part-time during school. i studied computer
-              science at luther college, class of 2026.
-            </p>
+          </div>
+
+          <Section number={1}>
+            <div className="prose" data-reveal>
+              <p>
+                i like quiet software. i keep cutting until what's left feels
+                curated, then i fix the small things, like making{' '}
+                <External href={ESC_COMMIT}>
+                  esc close a new tab you never used
+                </External>
+                .
+              </p>
+              <p>
+                what i care about is how it feels to use: good, unhurried, with
+                room for your own thoughts.
+              </p>
+              <p>
+                before this i was a software engineer intern at mayo clinic, and
+                before that i spent a little over two years on
+                financial-services data at kingland systems, part-time during
+                school. i studied computer science at luther college, class of
+                2026.
+              </p>
+            </div>
           </Section>
 
           <Section number={2}>
             <div className="projects">
-              {projectGroups.map((group) => (
-                <div className="project-group" key={group.items[0].name}>
-                  {group.label && <h3>{group.label}</h3>}
-                  <ol>
-                    {group.items.map((project) => (
-                      <li
-                        key={project.name}
-                        id={projectId(project.name)}
-                        tabIndex={-1}
-                      >
-                        {project.url ? (
-                          <External href={project.url}>{project.name}</External>
-                        ) : (
-                          project.name
-                        )}
-                        , {project.note}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
+              {projectGroups.map((group) => {
+                const start = letter;
+                letter += group.items.length;
+                const Item = group.featured ? FeaturedProject : Project;
+                return (
+                  <div
+                    className={
+                      group.featured
+                        ? 'project-group is-featured'
+                        : 'project-group'
+                    }
+                    key={group.items[0].name}
+                  >
+                    {group.label && (
+                      <div className="group-head" data-reveal>
+                        <h3 className={`tag tag-${group.tone}`}>
+                          {group.label}
+                        </h3>
+                        <span className="group-count" aria-hidden="true">
+                          {group.items.length}
+                        </span>
+                      </div>
+                    )}
+                    <ol
+                      className={group.featured ? 'cards' : 'index'}
+                      style={{ counterReset: `project ${start}` }}
+                    >
+                      {group.items.map((project, index) => (
+                        <Item
+                          key={project.name}
+                          project={project}
+                          index={index}
+                        />
+                      ))}
+                    </ol>
+                  </div>
+                );
+              })}
             </div>
           </Section>
 
           <Section number={3}>
-            <p>
+            <p className="contact-line" data-reveal>
               i'm open to full-time roles right now. the easiest way to reach me
               is email.
             </p>
-            <ul className="contact-links">
-              <li>
+            <ul className="contact-links" data-reveal>
+              <li data-label="email">
                 <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
               </li>
-              <li>
+              <li data-label="github">
                 <External href="https://github.com/bhanni01">
                   github.com/bhanni01
                 </External>
               </li>
-              <li>
+              <li data-label="linkedin">
                 <External href="https://linkedin.com/in/bhanni01/">
                   linkedin.com/in/bhanni01
                 </External>
@@ -285,6 +458,11 @@ function App() {
             </ul>
           </Section>
         </main>
+
+        <footer className="footer">
+          <span>nischal bhandari</span>
+          <span>cambridge, ma</span>
+        </footer>
       </div>
       <Shortcuts sections={sections} projects={projects} />
     </>
