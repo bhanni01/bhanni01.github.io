@@ -59,44 +59,6 @@ body::before {
   );
 }
 
-/* the turning mandala of 0s and 1s behind everything (BinaryMandala.js).
-   it's centered in the space below the top bar, so the bar never covers it */
-.mandala {
-  position: fixed;
-  inset: var(--topbar) 0 0;
-  z-index: -1;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  color: var(--ink);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.6s ease;
-}
-
-.mandala.is-ready {
-  opacity: 1;
-}
-
-.mandala canvas {
-  grid-area: 1 / 1;
-}
-
-/* the outer rings turn one way, the palace the other, half as fast */
-.mandala-outer {
-  animation: mandala-turn 300s linear infinite;
-}
-
-.mandala-inner {
-  animation: mandala-turn 600s linear infinite reverse;
-}
-
-@keyframes mandala-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 a {
   color: inherit;
   text-decoration: underline;
@@ -144,6 +106,13 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* the mandala runs off the right edge on purpose; clip keeps that from
+   adding a sideways scroll, and unlike hidden it leaves the sticky top bar
+   working */
+.page {
+  overflow-x: clip;
 }
 
 /* ---------- top bar ---------- */
@@ -228,6 +197,7 @@ button {
 /* ---------- hero ---------- */
 
 .hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 15rem;
   align-items: center;
@@ -247,9 +217,54 @@ button {
 }
 
 .portrait-col {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- the mandala (BinaryMandala.js) ----------
+   one object, in the hero only. its center sits just right of the portrait,
+   or a little in from the screen's edge when the screen is narrow, so about
+   half of it runs off the right side. the portrait never covers its center. */
+.mandala {
+  --d: clamp(480px, 42vw, 680px);
+  position: absolute;
+  top: 1.5rem;
+  left: min(100% - var(--d) * 0.275, 50% + 50vw - var(--d) * 0.55);
+  width: var(--d);
+  height: var(--d);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.mandala.is-ready {
+  opacity: 1;
+}
+
+.mandala canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mandala-note {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .portrait {
@@ -571,8 +586,14 @@ button {
 
 /* ---------- footer ---------- */
 
+.seal {
+  display: block;
+  color: var(--faint);
+}
+
 .footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   max-width: var(--wrap);
   margin: 0 auto;
@@ -720,6 +741,19 @@ kbd {
     width: 6.5rem;
   }
 
+  /* on a phone: smaller, at the top right, half off the edge, away from the
+     portrait on the left */
+  .mandala {
+    --d: 78vw;
+    top: 0.5rem;
+    left: calc(100% - var(--d) * 0.5);
+  }
+
+  .mandala-note {
+    width: 16rem;
+    text-align: left;
+  }
+
   .social {
     gap: 0.125rem;
   }
@@ -806,8 +840,7 @@ kbd {
 
   .hero-text > *,
   .portrait-col,
-  .shortcuts[open],
-  .mandala canvas {
+  .shortcuts[open] {
     animation: none;
   }
 
