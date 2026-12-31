@@ -53,13 +53,8 @@ const projectGroups = [
         note: 'turns rough text into usable posts, emails, summaries, and tables.',
       },
       {
-        name: 'alfred_',
-        url: 'https://alfred-hazel.vercel.app/',
-        note: 'decides whether an ai agent should execute, confirm, clarify, or refuse, and shows every step of that decision.',
-      },
-      {
         name: 'activity diagram creator',
-        url: 'https://bhanni01.github.io/activity_diagram/',
+        url: 'https://nischalbhandari.info.np/activity_diagram/',
         note: 'draw uml activity diagrams in the browser, then export a pdf or a prompt for coding agents.',
       },
     ],
@@ -75,12 +70,7 @@ const projectGroups = [
       {
         name: 'eduagent nepal',
         url: 'https://github.com/bhanni01/eduagent',
-        note: 'ai tutor for grades 4 to 7 that only answers from the syllabus, with a parent dashboard and prompt injection defenses.',
-      },
-      {
-        name: 'coolant formulation copilot',
-        url: 'https://github.com/bhanni01/coolantai',
-        note: 'five agents that turn a spec for a pfas-free data center coolant into ranked formulations and a lab plan.',
+        note: 'ai tutor for grades 4 to 7 that only answers from the syllabus. off-topic questions get a fixed reply, and parents can look up fees, attendance, and homework.',
       },
       {
         name: 'project tracker',
@@ -364,8 +354,7 @@ function App() {
           <div className="hero">
             <div className="hero-text">
               <p className="lede">
-                i'm a software engineer and{' '}
-                <span className="nowrap">co-founder</span> of{' '}
+                i'm a software engineer and founder of{' '}
                 <External href="https://almadata.io">almadata</External>, based
                 in cambridge, ma.
               </p>

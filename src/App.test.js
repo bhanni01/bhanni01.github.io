@@ -56,17 +56,17 @@ test('number keys jump to sections and letter keys to projects', () => {
   const items = within(
     screen.getByRole('region', { name: 'projects' })
   ).getAllByRole('listitem');
-  expect(items).toHaveLength(24);
+  expect(items).toHaveLength(22);
   press('c');
   expect(document.activeElement).toBe(items[2]);
   expect(items[2]).toHaveTextContent(/^boston area bestie,/);
-  press('x');
-  expect(document.activeElement).toBe(items[23]);
+  press('v');
+  expect(document.activeElement).toBe(items[21]);
 
   // browser and system shortcuts pass through untouched
   press('a', { metaKey: true });
   press('1', { ctrlKey: true });
-  expect(document.activeElement).toBe(items[23]);
+  expect(document.activeElement).toBe(items[21]);
 });
 
 test('the shortcut list stays hidden until ? is pressed', () => {
@@ -78,7 +78,7 @@ test('the shortcut list stays hidden until ? is pressed', () => {
   press('?', { shiftKey: true });
   expect(list.open).toBe(true);
   expect(within(list).getByText('keyboard shortcuts')).toBeInTheDocument();
-  expect(list).toHaveTextContent('a to x');
+  expect(list).toHaveTextContent('a to v');
 
   press('?', { shiftKey: true });
   expect(list.open).toBe(false);
