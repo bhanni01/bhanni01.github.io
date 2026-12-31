@@ -11,8 +11,6 @@
   --press: #efeeea;
   --mark: #fbf3db;
 
-  --tag-bg: #f1f1ef;
-  --tag: #5f5e5a;
 
   --sans: 'Geist', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   --serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
@@ -23,6 +21,8 @@
   --wrap: 68rem;
   --gutter: 2rem;
   --topbar: 4rem;
+  --body-size: 1.0625rem;
+  --body-leading: 1.7;
 }
 
 *,
@@ -196,22 +196,18 @@ button {
   grid-template-columns: minmax(0, 1fr) 15rem;
   align-items: center;
   gap: 4rem;
-  padding: 6rem 0;
+  padding: 5rem 0;
 }
 
 .nowrap {
   white-space: nowrap;
 }
 
-/* with the name up in the top bar, this line leads the page */
 .lede {
-  max-width: 32rem;
+  max-width: 34rem;
   margin: 0;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .portrait-col {
@@ -353,14 +349,8 @@ button {
 
 .prose p {
   margin: 0 0 1.25rem;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-}
-
-.prose p:first-child {
-  color: var(--ink);
-  font-size: 1.1875rem;
-  line-height: 1.6;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .prose p:last-child {
@@ -392,23 +382,19 @@ button {
 
 .group-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.625rem;
   margin-bottom: 1rem;
 }
 
+/* group labels read like the section labels: plain small mono text */
 .tag {
-  display: inline-flex;
   margin: 0;
-  padding: 0.2rem 0.65rem;
-  border-radius: 9999px;
-  background: var(--tag-bg);
-  color: var(--tag);
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
+  letter-spacing: 0.01em;
 }
 
 .group-count {
@@ -446,9 +432,8 @@ button {
 }
 
 .project-name {
-  color: var(--ink);
+  font-size: var(--body-size);
   font-weight: 500;
-  letter-spacing: -0.005em;
 }
 
 .project-name a {
@@ -456,9 +441,8 @@ button {
 }
 
 .project-note {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .project .arrow {
@@ -509,12 +493,9 @@ button {
 
 .contact-line {
   max-width: 34rem;
-  margin: 0 0 2.5rem;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(1.875rem, 3.6vw, 2.625rem);
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  margin: 0 0 1.25rem;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .contact-links {
@@ -528,7 +509,9 @@ button {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
   align-items: baseline;
-  padding: 0.4rem 0;
+  padding: 0.25rem 0;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .contact-links li::before {
@@ -539,7 +522,6 @@ button {
 }
 
 .contact-links a {
-  color: var(--ink);
   text-decoration-color: transparent;
 }
 
@@ -709,10 +691,6 @@ kbd {
 
   .portrait img {
     border-radius: 10px;
-  }
-
-  .lede {
-    font-size: 1.75rem;
   }
 
   .section {
